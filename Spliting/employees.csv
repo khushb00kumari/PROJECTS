@@ -1,0 +1,16 @@
+﻿Employee_ID,Age,Experience,Department,Education,Performance,Salary
+E101,24,1,HR,Bachelors,72,30000
+E102,27,3,Sales,Bachelors,75,38000
+E103,29,5,IT,Masters,82,50000
+E104,31,6,Finance,Masters,85,56000
+E105,35,9,IT,Masters,90,72000
+E106,28,4,HR,Bachelors,80,42000
+E107,42,15,Management,PhD,95,98000
+E108,39,12,Finance,Masters,91,85000
+E109,26,2,Sales,Bachelors,74,34000
+E110,45,18,Management,PhD,98,110000
+E111,30,7,IT,Masters,88,62000
+E112,33,8,Finance,Masters,87,68000
+E113,25,2,HR,Bachelors,73,33000
+E114,37,11,Sales,Masters,89,78000
+E115,41,14,IT,PhD,94,92000

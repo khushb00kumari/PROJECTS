@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Student</title>
+</head>
+<body>
+    <h1>Update Student</h1>
+    <form method="POST">
+        <label>Name:</label><br>
+        <input type="text"  name="name" value="{{ student[1] }}">
+        <br><br>
+        
+        <label>Course:</label><br>
+        <input type="text" " name="course" value="{{ student[2] }}">
+        <br><br>
+        
+        <label>City:</label><br>
+        <input type="text"  name="city" value="{{ student[3] }}">
+        <br><br>
+        
+        <input type="submit" value="Update Student">
+    </form>
+</body>
+</html>
+
+
+

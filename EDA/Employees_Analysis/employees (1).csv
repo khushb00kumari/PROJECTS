@@ -1,0 +1,11 @@
+Employee_ID,Age,Gender,Department,Experience,Education,Salary,Performance
+101,24,Male,HR,2,B.Tech,30000,Average
+102,26,Female,IT,3,MCA,42000,Good
+103,29,Male,IT,5,B.Tech,56000,Excellent
+104,31,Female,Finance,7,MBA,70000,Excellent
+105,25,Male,Sales,2,BBA,32000,Good
+106,35,Male,IT,9,M.Tech,90000,Excellent
+107,28,Female,HR,4,MBA,45000,Good
+108,32,Male,Finance,8,MBA,82000,Excellent
+109,27,Female,Sales,3,BBA,38000,Average
+110,30,Male,IT,6,MCA,65000,Good

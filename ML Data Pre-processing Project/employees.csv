@@ -1,0 +1,9 @@
+Employee_ID,Name,Age,Salary,Department
+101,Rahul,25,35000,HR
+102,Priyanka,,42000,Finance
+103,Jack,30,50000,IT
+104,Rahul,25,35000,HR
+105,Scott,,60000,IT
+106,Neha,27,,Finance
+107,David,32,48000,Marketing
+108,Rahul,25,35000,HR

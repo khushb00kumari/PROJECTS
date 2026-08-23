@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Course Management System</title>
+</head>
+<body>
+    <h2>Edit Student</h2>
+
+    <form method="POST">
+    Name: <input type="text" name="student_name" value="{{ student[1] }}">
+    <br><br>
+    Course: <input type="text" name="course" value="{{ student[2] }}">
+    <br><br>
+    Email: <input type="email" name="email" value="{{ student[3] }}">
+    <br><br>
+    
+
+    <button type="submit">Update</button>
+</form>
+</body>
+</html>

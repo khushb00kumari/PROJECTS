@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User ID Search</title>
+</head>
+<body>
+    
+    <h2>Search User by ID</h2>
+    
+    <form method="POST" action="/">
+        <label>Enter ID:</label>
+        <input type="number" name="user_id" required>
+        <button type="submit">Search</button>
+    </form>
+    
+    <br><br>
+
+    {% if user %}
+        <h3>Name: {{user.name}}</h3>
+        <h4>Username: {{user.username}}</h4>
+        <h4>Email: {{user.email}}</h4>
+        <h4>City: {{user.address.city}}</h4>
+
+    {% elif request.method == 'POST' %}
+        <p>No user found with that ID.</p>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Management System</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { text-align: center; }
+    .summary { text-align: center; margin-bottom: 10px; font-size: 15px; }
+    .container { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+    .section { flex: 1; min-width: 280px; max-width: 400px; }
+    .section h3 { text-align: center; margin-bottom: 8px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; font-size: 13px; }
+    th { background: #e0e0e0; }
+    input[type="text"], textarea {
+      width: 100%; box-sizing: border-box; padding: 4px;
+      border: 1px solid #999; font-size: 13px;
+    }
+    textarea { height: 70px; resize: vertical; }
+    button {
+      padding: 3px 8px; font-size: 12px; cursor: pointer;
+      border: 1px solid #999; background: #f0f0f0;
+    }
+    button:hover { background: #ddd; }
+    .form-box { border: 1px solid #999; padding: 10px; }
+    .form-box h4 { text-align: center; margin: 0 0 10px; background: #e0e0e0; padding: 5px; }
+    label { font-size: 13px; }
+    .add-btn { margin-top: 8px; }
+    .msg { color: red; font-size: 12px; margin-top: 5px; }
+    .edit-row td input, .edit-row td textarea { width: 100%; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<h1>Task Management System</h1>
+<div class="summary" id="summary">Total Tasks: 0 | Completed: 0 | Incomplete: 0</div>
+
+<div class="container">
+
+  <!-- Add Task -->
+  <div class="section">
+    <h3>Add Task</h3>
+    <div class="form-box">
+      <h4>Task Form</h4>
+      <label>Task name:</label><br>
+      <input type="text" id="taskName" /><br><br>
+      <label>Task description:</label><br>
+      <textarea id="taskDesc"></textarea><br>
+      <button class="add-btn" onclick="addTask()">Add</button>
+      <div class="msg" id="formMsg"></div>
+    </div>
+  </div>
+
+  <!-- Completed Tasks -->
+  <div class="section">
+    <h3 id="completedHeading">Completed Tasks (0)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Task ID</th>
+          <th>Task name</th>
+          <th>Task description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="completedBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Incomplete Tasks -->
+  <div class="section">
+    <h3 id="incompleteHeading">Incomplete Tasks</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Task ID</th>
+          <th>Task name</th>
+          <th>Task description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="incompleteBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  let tasks = [];
+  let editingId = null;
+
+  async function loadTasks() {
+    const res = await fetch('/tasks');
+    tasks = await res.json();
+    renderTasks();
+  }
+
+  function renderTasks() {
+    const completed = tasks.filter(t => t.completed == 1);
+    const incomplete = tasks.filter(t => t.completed == 0);
+
+    document.getElementById('summary').textContent =
+      `Total Tasks: ${tasks.length} | Completed: ${completed.length} | Incomplete: ${incomplete.length}`;
+    document.getElementById('completedHeading').textContent = `Completed Tasks (${completed.length})`;
+    document.getElementById('incompleteHeading').textContent = `Incomplete Tasks`;
+
+    renderTable('completedBody', completed, true);
+    renderTable('incompleteBody', incomplete, false);
+  }
+
+  function renderTable(bodyId, list, isCompleted) {
+    const tbody = document.getElementById(bodyId);
+    tbody.innerHTML = '';
+
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#888;">No tasks</td></tr>';
+      return;
+    }
+
+    list.forEach(task => {
+      if (editingId === task.id) {
+        // Edit row
+        const tr = document.createElement('tr');
+        tr.className = 'edit-row';
+        tr.innerHTML = `
+          <td>${task.id}</td>
+          <td><input type="text" id="editName_${task.id}" value="${escHtml(task.name)}" /></td>
+          <td><textarea id="editDesc_${task.id}">${escHtml(task.description || '')}</textarea></td>
+          <td>
+            <button onclick="saveEdit(${task.id})">Save</button>
+            <button onclick="cancelEdit()">Cancel</button>
+          </td>`;
+        tbody.appendChild(tr);
+      } else {
+        const tr = document.createElement('tr');
+        let actions = '';
+        if (isCompleted) {
+          actions = `
+            <button onclick="setCompleted(${task.id}, 0)">Undo</button>
+            <button onclick="startEdit(${task.id})">Edit</button>
+            <button onclick="deleteTask(${task.id})">Delete</button>`;
+        } else {
+          actions = `
+            <button onclick="setCompleted(${task.id}, 1)">Completed</button>
+            <button onclick="startEdit(${task.id})">Edit</button>
+            <button onclick="deleteTask(${task.id})">Delete</button>`;
+        }
+        tr.innerHTML = `
+          <td>${task.id}</td>
+          <td>${escHtml(task.name)}</td>
+          <td>${escHtml(task.description || '')}</td>
+          <td>${actions}</td>`;
+        tbody.appendChild(tr);
+      }
+    });
+  }
+
+  async function addTask() {
+    const name = document.getElementById('taskName').value.trim();
+    const desc = document.getElementById('taskDesc').value.trim();
+    const msg = document.getElementById('formMsg');
+
+    if (!name) { msg.textContent = 'Task name is required.'; return; }
+    msg.textContent = '';
+
+    const res = await fetch('/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description: desc })
+    });
+    const data = await res.json();
+    if (data.error) { msg.textContent = data.error; return; }
+
+    document.getElementById('taskName').value = '';
+    document.getElementById('taskDesc').value = '';
+    loadTasks();
+  }
+
+  async function setCompleted(id, val) {
+    await fetch(`/tasks/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ completed: val })
+    });
+    loadTasks();
+  }
+
+  async function deleteTask(id) {
+    if (!confirm('Delete this task?')) return;
+    await fetch(`/tasks/${id}`, { method: 'DELETE' });
+    loadTasks();
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    renderTasks();
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    renderTasks();
+  }
+
+  async function saveEdit(id) {
+    const name = document.getElementById(`editName_${id}`).value.trim();
+    const desc = document.getElementById(`editDesc_${id}`).value.trim();
+    if (!name) { alert('Task name is required.'); return; }
+
+    await fetch(`/tasks/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description: desc })
+    });
+    editingId = null;
+    loadTasks();
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  loadTasks();
+</script>
+
+</body>
+</html>

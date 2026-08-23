@@ -1,0 +1,28 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Add Student</title> 
+</head> 
+<body> 
+    <h1>Add Student</h1> 
+    <!-- FIX: Added action attribute to point to your backend route -->
+    <form  method="POST"> 
+        <!-- FIX: Added 'for' and 'id' attributes to connect labels to inputs -->
+        <label>Name:</label><br> 
+        <input type="text"  name="name">
+        <br><br> 
+
+        <label>Course:</label><br> 
+        <input type="text"  name="course">
+        <br><br> 
+
+        <label>City:</label><br> 
+        <input type="text"  name="city">
+        <br><br> 
+
+        <input type="submit" value="Add Student"> 
+    </form> 
+</body> 
+</html>
